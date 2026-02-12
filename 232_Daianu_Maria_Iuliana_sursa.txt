@@ -1,0 +1,2424 @@
+EXERCIȚIUL 4:
+
+
+CREATE SEQUENCE adapost_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+CREATE SEQUENCE animal_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+CREATE SEQUENCE ingrijire_medicala_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 100
+NOCYCLE;
+
+CREATE SEQUENCE personal_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+
+CREATE SEQUENCE tip_ingrijire_estetica_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 1000
+NOCYCLE;
+
+CREATE SEQUENCE programare_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+CREATE SEQUENCE client_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+
+CREATE SEQUENCE adoptie_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+
+CREATE SEQUENCE eveniment_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+
+CREATE SEQUENCE donatie_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+
+CREATE SEQUENCE sponsor_seq
+START WITH 1
+INCREMENT BY 1
+MAXVALUE 9999
+NOCYCLE;
+
+
+CREATE TABLE adapost (
+    id_adapost NUMBER
+        DEFAULT adapost_seq.NEXTVAL
+        CONSTRAINT pk_adapost PRIMARY KEY,
+    nume_adapost VARCHAR2(100) NOT NULL,
+    adresa_adapost VARCHAR2(200),
+    capacitate_adapost NUMBER NOT NULL
+);
+
+CREATE TABLE personal (
+    id_personal NUMBER
+        DEFAULT personal_seq.NEXTVAL
+        CONSTRAINT pk_personal PRIMARY KEY,
+    id_adapost NUMBER NOT NULL,
+    nume_personal VARCHAR2(50),
+    prenume_personal VARCHAR2(50),
+    tip_personal VARCHAR2(10)
+        CONSTRAINT chk_tip_personal 
+        CHECK(tip_personal IN ('m', 'v')), 
+    cnp_personal VARCHAR2(13) UNIQUE,
+    CONSTRAINT fk_personal_adapost
+        FOREIGN KEY (id_adapost)
+        REFERENCES adapost(id_adapost)
+);
+
+
+CREATE TABLE medic (
+    id_personal NUMBER
+        CONSTRAINT pk_medic PRIMARY KEY,
+
+    norma NUMBER
+        CONSTRAINT chk_medic_norma
+        CHECK (norma > 0),
+
+    salariu NUMBER
+        CONSTRAINT chk_medic_salariu
+        CHECK (salariu > 1000),
+
+    data_angajarii DATE,
+
+    CONSTRAINT fk_personal2
+        FOREIGN KEY (id_personal)
+        REFERENCES personal(id_personal)
+);
+
+CREATE TABLE voluntar (
+    id_personal NUMBER
+        CONSTRAINT pk_voluntar PRIMARY KEY,
+
+    ore_voluntariat NUMBER
+        CONSTRAINT chk_voluntar_ore
+        CHECK (ore_voluntariat > 0),
+
+    status_activ VARCHAR2(10)
+        CONSTRAINT chk_voluntar_status
+        CHECK (status_activ IN ('Activ', 'Inactiv')),
+
+    data_inscrierii DATE,
+
+    nivel_experienta VARCHAR2(20)
+        CONSTRAINT chk_voluntar_nivel
+        CHECK (nivel_experienta IN ('Încep?tor', 'Mediu', 'Experimentat')),
+
+    CONSTRAINT fk_personal3
+        FOREIGN KEY (id_personal)
+        REFERENCES personal(id_personal)
+);
+
+
+CREATE TABLE client (
+    id_client NUMBER
+        DEFAULT client_seq.NEXTVAL
+        CONSTRAINT pk_client PRIMARY KEY,
+    nume_client VARCHAR2(50),
+    prenume_client VARCHAR2(50),
+    email_client VARCHAR2(100),
+    adresa_client VARCHAR2(200)
+);
+
+CREATE TABLE animal (
+    id_animal NUMBER
+        DEFAULT animal_seq.NEXTVAL
+        CONSTRAINT pk_animal PRIMARY KEY,
+    id_adapost NUMBER NOT NULL,
+    nume_animal VARCHAR2(50) NOT NULL,
+    specie VARCHAR2(50),
+    rasa VARCHAR2(50),
+    status VARCHAR2(30)
+        CONSTRAINT chk_animal_status
+        CHECK (status IN ('Adoptat', 'Neadoptat')),
+    CONSTRAINT fk_animal_adapost
+        FOREIGN KEY (id_adapost)
+        REFERENCES adapost(id_adapost)
+);
+
+CREATE TABLE adoptie (
+    id_adoptie NUMBER
+        DEFAULT adoptie_seq.NEXTVAL
+        CONSTRAINT pk_adoptie PRIMARY KEY,
+    id_animal NUMBER NOT NULL,
+    id_client NUMBER NOT NULL,
+    data_adoptiei DATE NOT NULL,
+    CONSTRAINT fk_adoptie_animal
+        FOREIGN KEY (id_animal)
+        REFERENCES animal(id_animal),
+    CONSTRAINT fk_adoptie_client
+        FOREIGN KEY (id_client)
+        REFERENCES client(id_client)
+);
+
+
+CREATE TABLE tip_ingrijire_estetica (
+    id_ingrijire_e NUMBER
+        DEFAULT tip_ingrijire_estetica_seq.NEXTVAL
+        CONSTRAINT pk_tip_ingrijire PRIMARY KEY,
+    id_personal NUMBER NOT NULL,
+    descriere VARCHAR2(200),
+    durata_ingrijire NUMBER NOT NULL,
+    CONSTRAINT fk_ingrijire_personal
+        FOREIGN KEY (id_personal)
+        REFERENCES personal(id_personal)
+);
+
+CREATE TABLE primeste (
+    id_ingrijire_e NUMBER NOT NULL,
+    id_personal NUMBER NOT NULL,
+    id_animal NUMBER NOT NULL,
+    data_ingrijire_estetica DATE NOT NULL,
+    CONSTRAINT pk_primeste
+        PRIMARY KEY (id_ingrijire_e, id_personal, id_animal),
+    CONSTRAINT fk_primeste_ingrijire
+        FOREIGN KEY (id_ingrijire_e)
+        REFERENCES tip_ingrijire_estetica(id_ingrijire_e),
+    CONSTRAINT fk_primeste_personal
+        FOREIGN KEY (id_personal)
+        REFERENCES personal(id_personal),
+    CONSTRAINT fk_primeste_animal
+        FOREIGN KEY (id_animal)
+        REFERENCES animal(id_animal)
+);
+
+CREATE TABLE eveniment (
+    id_eveniment NUMBER
+        DEFAULT eveniment_seq.NEXTVAL
+        CONSTRAINT pk_eveniment PRIMARY KEY,
+    nume_eveniment VARCHAR2(100),
+    data_eveniment DATE NOT NULL,
+    tip_eveniment VARCHAR2(50)
+);
+
+CREATE TABLE eveniment_voluntar (
+    id_personal NUMBER NOT NULL,
+    id_eveniment NUMBER NOT NULL,
+    CONSTRAINT pk_eveniment_voluntar
+        PRIMARY KEY (id_personal, id_eveniment),
+    CONSTRAINT fk_ev_vol_personal
+        FOREIGN KEY (id_personal)
+        REFERENCES personal(id_personal),
+    CONSTRAINT fk_ev_vol_eveniment
+        FOREIGN KEY (id_eveniment)
+        REFERENCES eveniment(id_eveniment)
+);
+
+
+CREATE TABLE sponsor (
+    id_sponsor NUMBER
+        DEFAULT sponsor_seq.NEXTVAL
+        CONSTRAINT pk_sponsor PRIMARY KEY,
+    nume_sponsor VARCHAR2(50),
+    prenume_sponsor VARCHAR2(50),
+    categorie_sponsor VARCHAR2(50)
+        CONSTRAINT chk_categorie_sponsor
+        CHECK (categorie_sponsor IN ('Persoana Juridica', 'Persoana fizica'))
+);
+
+
+
+CREATE TABLE sponsor_eveniment (
+    id_eveniment NUMBER NOT NULL,
+    id_sponsor NUMBER NOT NULL,
+    CONSTRAINT pk_sponsor_eveniment
+        PRIMARY KEY (id_eveniment, id_sponsor),
+    CONSTRAINT fk_se_eveniment
+        FOREIGN KEY (id_eveniment)
+        REFERENCES eveniment(id_eveniment),
+    CONSTRAINT fk_se_sponsor
+        FOREIGN KEY (id_sponsor)
+        REFERENCES sponsor(id_sponsor)
+);
+
+
+CREATE TABLE donatie (
+    id_donatie NUMBER
+        DEFAULT donatie_seq.NEXTVAL
+        CONSTRAINT pk_donatie PRIMARY KEY,
+    id_adapost NUMBER NOT NULL,
+    id_eveniment NUMBER,
+    id_sponsor NUMBER NOT NULL,
+    suma_donatie NUMBER,
+        CONSTRAINT chk_suma_donatie
+        CHECK(suma_donatie>0),
+    metoda_plata VARCHAR2(50)
+        CONSTRAINT chk_metoda_plata
+        CHECK(metoda_plata in('Card', 'Cash' )),
+    CONSTRAINT fk_donatie_adapost
+        FOREIGN KEY (id_adapost)
+        REFERENCES adapost(id_adapost),
+    CONSTRAINT fk_donatie_eveniment
+        FOREIGN KEY (id_eveniment)
+        REFERENCES eveniment(id_eveniment),
+    CONSTRAINT fk_donatie_sponsor
+        FOREIGN KEY (id_sponsor)
+        REFERENCES sponsor(id_sponsor)
+);
+
+CREATE TABLE ingrijire_medicala (
+    id_ingrijire NUMBER
+        DEFAULT ingrijire_medicala_seq.NEXTVAL
+        CONSTRAINT pk_ingrijire_medicala PRIMARY KEY,
+    id_personal NUMBER NOT NULL,
+    id_animal NUMBER NOT NULL,
+    tip_ingrijire_medicala VARCHAR2(10)
+        CONSTRAINT chk_tip_ingrijire_med
+        CHECK (tip_ingrijire_medicala IN('vac', 't')),
+    CONSTRAINT fk_ingrijire_personal1
+        FOREIGN KEY (id_personal)
+        REFERENCES personal(id_personal),
+    CONSTRAINT fk_ingrijire_animal1
+        FOREIGN KEY (id_animal)
+        REFERENCES animal(id_animal)
+);
+
+CREATE TABLE vaccinare (
+    id_ingrijire NUMBER
+        CONSTRAINT pk_vaccinare PRIMARY KEY,
+    tip_vaccin VARCHAR2(50),
+    nr_doze NUMBER
+        CONSTRAINT chk_nr_doza
+        CHECK(nr_doze>0),
+    dozaj NUMBER
+        CONSTRAINT chk_dozaj
+        CHECK(dozaj>0),
+    CONSTRAINT fk_vaccinare_ingrijire
+        FOREIGN KEY (id_ingrijire)
+        REFERENCES ingrijire_medicala(id_ingrijire)
+);
+
+CREATE TABLE tratament (
+    id_ingrijire NUMBER
+        CONSTRAINT pk_tratament PRIMARY KEY,
+    medicament VARCHAR2(100) NOT NULL,
+    durata_tratament NUMBER
+        CONSTRAINT chk_durata_tratament
+        CHECK(durata_tratament>0),
+    diagnostic VARCHAR2(200),
+    CONSTRAINT fk_tratament_ingrijire
+        FOREIGN KEY (id_ingrijire)
+        REFERENCES ingrijire_medicala(id_ingrijire)
+);
+
+
+
+CREATE TABLE programare (
+    id_programare NUMBER
+        DEFAULT programare_seq.NEXTVAL
+        CONSTRAINT pk_programare PRIMARY KEY,
+    id_client NUMBER NOT NULL,
+    id_adapost NUMBER NOT NULL,
+    data_programare DATE NOT NULL,
+    CONSTRAINT fk_client_programare
+        FOREIGN KEY (id_client)
+        REFERENCES client(id_client),
+    CONSTRAINT fk_adapost_programare
+        FOREIGN KEY (id_adapost)
+        REFERENCES adapost(id_adapost)
+);
+------------------------------------
+
+-----AM FACUT SI UN TABEL DE AUDIT    PENTRU TRIGGER LLDD----
+
+
+CREATE TABLE AUDIT_DDL (
+    id_audit        NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    utilizator      VARCHAR2(50) NOT NULL,
+    tip_comanda     VARCHAR2(50) NOT NULL,
+    nume_obiect     VARCHAR2(50) NOT NULL,
+    tip_obiect      VARCHAR2(50) NOT NULL,
+    data_comanda    DATE NOT NULL,
+    ora_comanda     VARCHAR2(20),
+    sesiune         VARCHAR2(50)
+);
+
+
+
+-----------------------------------------------------------------------------------------------------------------
+
+EXERCTIU 5:
+
+---inserare adaposturi 
+
+
+INSERT INTO ADAPOST(id_adapost, nume_adapost, adresa_adapost, capacitate_adapost)
+VALUES (ADAPOST_SEQ.NEXTVAL, 'Salveaza animalele!', 'Bucuresti', 30);
+
+INSERT INTO ADAPOST(id_adapost, nume_adapost, adresa_adapost, capacitate_adapost)
+VALUES (ADAPOST_SEQ.NEXTVAL, 'Hai sa adoptam!', 'Bucuresti', 12);
+
+
+INSERT INTO ADAPOST(id_adapost, nume_adapost, adresa_adapost, capacitate_adapost)
+VALUES (ADAPOST_SEQ.NEXTVAL, 'Adopta un prieten!', 'Timisoara', 36);
+
+INSERT INTO ADAPOST(id_adapost, nume_adapost, adresa_adapost, capacitate_adapost)
+VALUES (ADAPOST_SEQ.NEXTVAL, 'Refugiul din Poiana', 'Brasov', 27);
+
+
+INSERT INTO ADAPOST(id_adapost, nume_adapost, adresa_adapost, capacitate_adapost)
+VALUES (ADAPOST_SEQ.NEXTVAL, 'MiauMiau City', 'Cluj', 41);
+
+INSERT INTO ADAPOST(id_adapost, nume_adapost, adresa_adapost, capacitate_adapost)
+VALUES (ADAPOST_SEQ.NEXTVAL, 'Caminul Blanos', 'Oradea', 11);
+
+INSERT INTO ADAPOST(id_adapost, nume_adapost, adresa_adapost, capacitate_adapost)
+VALUES (ADAPOST_SEQ.NEXTVAL, 'Casuta Patru Labute', 'Targu-Jiu', 19);
+
+---inserare animale
+
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Bruno', 'câine', 'labrador', 'Neadoptat', 3);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+ VALUES ( 'Max', 'câine', 'pechinez', 'Neadoptat',5);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Cora', 'pisica', 'persana', 'Adoptat', 5);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Coco', 'papagal', 'perus', 'Neadoptat', 2);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Fluffy', 'iepure', 'belier', 'Neadoptat', 1);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Oscar', 'câine', 'labrador', 'Neadoptat', 7);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Nora', 'câine', 'bichon', 'Adoptat', 2);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Tom', 'pisica', 'sphynx', 'Neadoptat', 4);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Kira', 'papagal', 'rosella', 'Adoptat', 1);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Maya', 'câine', 'dalmatian', 'Neadoptat', 4);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Safari', 'câine', 'ciobanesc', 'Neadoptat', 6);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Nera', 'pisica', 'siameza', 'Neadoptat', 6);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Krantz', 'hamster', 'sirian', 'Neadoptat', 7);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Otto', 'câine', 'labrador', 'Adoptat', 3);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Luna', 'pisica', 'birmaneza', 'Neadoptat', 4);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Toby', 'hamster', 'pitic', 'Adoptat', 6);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Nemo', 'peste', 'goldfish', 'Neadoptat', 2);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Sasha', 'câine', 'husky', 'Neadoptat', 5);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Bella', 'câine', 'beagle', 'Neadoptat', 3);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Muffin', 'iepure', 'angora', 'Neadoptat', 5);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Rex', 'câine', 'ciobanesc german', 'Adoptat', 1);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Zara', 'pisica', 'tabby', 'Adoptat', 3);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Iggy', 'iguana', 'iguana verde', 'Neadoptat', 5);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Charlie', 'caine', 'golden retriever', 'Neadoptat', 6);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Blaze', 'peste', 'betta splendens', 'Neadoptat', 2);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Rio', 'papagal', 'macaw', 'Adoptat', 4);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Speedy', 'broasca testoasa', 'red-ear slider', 'Neadoptat', 1);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Apollo', 'câine', 'doberman', 'Neadoptat', 1);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Fifi', 'pisica', 'ragdoll', 'Adoptat',  2);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Sunny', 'papagal', 'alexandrin', 'Neadoptat',  3);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Bunny', 'iepure', 'netherland dwarf', 'Adoptat', 4);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Shadow', 'câine', 'rottweiler', 'Neadoptat',  5);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Whiskers', 'pisica', 'maine coon', 'Adoptat',  6);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Peppy', 'papagal', 'conure', 'Neadoptat',  7);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Mocha', 'câine', 'poodle', 'Adoptat',  1);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Salem', 'pisica', 'bombay', 'Neadoptat', 2);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Zazu', 'papagal', 'lorikeet', 'Adoptat',  3);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Thumper', 'iepure', 'holland lop', 'Neadoptat', 4);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Brutus', 'câine', 'boxer', 'Adoptat', 5);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Misty', 'pisica', 'bengaleza', 'Neadoptat', 6);
+
+INSERT INTO animal (nume_animal, specie, rasa, status, id_adapost)
+VALUES ('Coco Jr', 'papagal', 'cockatoo', 'Adoptat',  7);
+
+INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+VALUES ('Pebbles', 'iepure', 'english lop', 'Neadoptat', 1);
+
+
+-----inserare clienti
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client,email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Popescu', 'Matei', 'matei.popescu@gmail.com','Brasov' );
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Ionescu', 'Maria', 'maria.ionescu@yahoo.com', 'Cluj');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Pop', 'Anca', 'anca.pop@outlook.com', 'Bucuresti');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Dumitrascu', 'Ion', 'ion.dumitrascu@gmail.com', 'Iasi');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Mihailescu', 'Ovidiu', 'ovidiu.mihailescu@gmail.com', 'Sibiu');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Oprea', 'Florin', 'florin.oprea@gmail.com', 'Galati');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Neagu', 'Darius', 'darius.neagu@gmail.com', 'Ploiesti');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Petrescu', 'Cristina', 'cristina.petrescu@company.ro', 'Brasov');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Stoica', 'Ioan', NULL, 'Oradea');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Costache', 'Ioana', 'ioana.costache@icloud.com', 'Bucuresti');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Barbu','Sonia', 'sonia.barbu@gmail.com', 'Pitesti');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Radu','Alexandru', 'alex.radu@yahoo.com', 'Timisoara');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Iliescu', 'Mirela', 'mirela.iliescu@ymail.com', 'Cluj');
+
+INSERT INTO CLIENT(id_client, nume_client, prenume_client, email_client, adresa_client)
+VALUES (CLIENT_SEQ.NEXTVAL, 'Georgescu','Andreea', 'andreea.geo@gmail.com', 'Targu-Jiu');
+
+
+---inserare programari
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 3, 1, TO_DATE('15-06-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 10, 2, TO_DATE('12-06-2024','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 2, 5, TO_DATE('01-08-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 14, 7, TO_DATE('18-11-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 7, 4, TO_DATE('19-02-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 5, 2, TO_DATE('19-02-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 6, 1, TO_DATE('19-02-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 12, 3, TO_DATE('23-09-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 7, 1, TO_DATE('17-08-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 9, 6, TO_DATE('17-08-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 9, 3, TO_DATE('29-11-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 8, 7, TO_DATE('17-01-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 13, 5, TO_DATE('03-03-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 10, 2, TO_DATE('12-11-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 10, 1, TO_DATE('18-11-2025','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 1, 4, TO_DATE('30-07-2024','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 4, 2, TO_DATE('18-04-2024','DD-MM-YYYY'));
+
+INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+VALUES (programare_seq.NEXTVAL, 11, 7, TO_DATE('03-12-2024','DD-MM-YYYY'));
+
+----inserare adoptii
+
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 3, 2, TO_DATE('02-08-2024','DD-MM-YYYY'));
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 7, 10, TO_DATE('12-11-2024','DD-MM-YYYY'));
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 9, 3, TO_DATE('15-06-2024','DD-MM-YYYY'));
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 14, 12, TO_DATE('23-09-2024','DD-MM-YYYY'));
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 16, 7, TO_DATE('19-08-2024','DD-MM-YYYY'));
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 16, 7, TO_DATE('19-08-2024','DD-MM-YYYY'));  
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 21, 3, TO_DATE('16-06-2024','DD-MM-YYYY'));
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 22, 9, TO_DATE('30-11-2024','DD-MM-YYYY'));
+
+INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+VALUES (adoptie_seq.NEXTVAL, 26, 7, TO_DATE('19-02-2024','DD-MM-YYYY'));
+
+
+---inserare personal
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 1, 'Popescu', 'Andrei', '1980501123456', 'm');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 3, 'Ionescu', 'Maria', '2950318123457', 'v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 5, 'Georgescu', 'Vlad', '1930825123458', 'm');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 2, 'Stan', 'Elena', '2960712123459','v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 4, 'Tudor', 'Cristina', '2900201123460','m');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 6, 'Mihai', 'Paul', '1850601123461','v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 1, 'Radu', 'Ioana', '2971111123462','m');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 7, 'Dumitrescu', 'Ana', '2920312123463', 'v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal) 
+VALUES (personal_seq.NEXTVAL, 2, 'Ilie', 'George', '1801215123464','m');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal)
+VALUES (personal_seq.NEXTVAL, 3, 'Enache', 'Laura', '2940420123465','v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal)
+VALUES (personal_seq.NEXTVAL, 5, 'Voicu', 'Sebastian', '1910912123466', 'v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal)
+VALUES (personal_seq.NEXTVAL, 4, 'Neagu', 'Mirela', '2860105123467', 'v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal)
+VALUES (personal_seq.NEXTVAL, 6, 'Draghici', 'Alin', '1890308123468', 'm');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal)
+VALUES (personal_seq.NEXTVAL, 7, 'Chiriac', 'Bianca', '2990719123469', 'v');
+
+INSERT INTO personal(id_personal, id_adapost, nume_personal, prenume_personal, cnp_personal, tip_personal)
+VALUES (personal_seq.NEXTVAL, 1, 'Petrescu', 'Daniel', '1821212123470', 'm');
+
+
+---inserare medici
+
+INSERT INTO medic(id_personal, norma, salariu, data_angajarii)
+VALUES (1, 40, 5000, TO_DATE('10-05-2023','DD-MM-YYYY'));
+
+INSERT INTO medic(id_personal, norma, salariu, data_angajarii)
+VALUES (3, 20, 2800, TO_DATE('01-09-2022','DD-MM-YYYY'));
+
+INSERT INTO medic(id_personal, norma, salariu, data_angajarii)
+VALUES (5, 40, 5300, TO_DATE('20-11-2021','DD-MM-YYYY'));
+
+INSERT INTO medic(id_personal, norma, salariu, data_angajarii)
+VALUES (7, 40, 4900, TO_DATE('12-01-2023','DD-MM-YYYY'));
+
+INSERT INTO medic(id_personal, norma, salariu, data_angajarii)
+VALUES (9, 30, 2700, TO_DATE('01-02-2024','DD-MM-YYYY'));
+
+INSERT INTO medic(id_personal, norma, salariu, data_angajarii)
+VALUES (13, 40, 5100, TO_DATE('30-08-2023','DD-MM-YYYY'));
+
+INSERT INTO medic(id_personal, norma, salariu, data_angajarii)
+VALUES (15, 35, 4700, TO_DATE('19-02-2023','DD-MM-YYYY'));
+
+---inserare voluntari
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (2, 100, 'Activ', TO_DATE('01-07-2023','DD-MM-YYYY'), 'Mediu');
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (4, 60, 'Activ', TO_DATE('15-01-2024','DD-MM-YYYY'), 'Începator');
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (6, 130, 'Inactiv', TO_DATE('10-04-2022','DD-MM-YYYY'), 'Experimentat');
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (8, 90, 'Activ', TO_DATE('01-09-2023','DD-MM-YYYY'), 'Mediu');
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (10, 75, 'Activ', TO_DATE('20-10-2023','DD-MM-YYYY'), 'Începator');
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (11, 110, 'Activ', TO_DATE('05-03-2024','DD-MM-YYYY'), 'Mediu');
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (12, 85, 'Inactiv', TO_DATE('12-06-2022','DD-MM-YYYY'), 'Mediu');
+
+INSERT INTO voluntar(id_personal, ore_voluntariat, status_activ, data_inscrierii, nivel_experienta)
+VALUES (14, 95, 'Activ', TO_DATE('25-05-2023','DD-MM-YYYY'), 'Experimentat');
+
+
+---inserare ingrijiri medicale
+
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 2, 1 ,'vac' );
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 3, 2,'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 3, 2,'t');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 4, 17,'t');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 8, 13, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 1, 27, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 13, 16, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 12, 10, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 4, 7,'t');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 3, 23, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 2, 22, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 3, 20, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 12, 10, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 1, 9, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 1, 27, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 13, 11, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 12, 26, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 2, 19, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 1, 9, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 8, 13, 't' );
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 7, 9, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 15, 9, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 1, 35, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 1, 42, 'vac');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 7, 27, 't');
+INSERT INTO ingrijire_medicala(id_ingrijire, id_personal, id_animal, tip_ingrijire_medicala) VALUES (ingrijire_medicala_seq.NEXTVAL, 7, 27, 't');
+----inserare vaccinari
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (1, 'Rabie', 1, 1.5);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (2, 'Polivalenta', 2, 2.0);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (11, 'Leucemie felina', 1, 1.0);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (12, 'Mixomatoza', 2, 0.5);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (16, 'Boala Carré', 1, 0.8);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (18, 'Leptospiroza', 2, 1.0);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (5, 'Profilaxie', 1, 0.3);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (13, 'Polivalenta', 2, 2.0);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (21, 'Rabie', 2, 1.5);
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (22, 'Polivalenta', 2, 1.0);
+
+
+INSERT INTO vaccinare(id_ingrijire, tip_vaccin, nr_doze, dozaj)
+VALUES (24, 'Polivalenta', 2, 1.5);
+
+---inserare tratamente
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (3, 'Antibiotic ', 7, 'Infectie cutanata');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (9, 'Antiparazitar ', 5, 'Viermi intestinali');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (19, 'Vitamine injectabile', 3, 'Stare generala slabita');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (14, 'Antibiotic ', 7, 'Infectie cutanata');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (8, 'Antiinflamator Y', 14, 'Otita');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (20, 'Comprimat deparazitant', 2, 'Purici');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (7, 'Antiparazitar ', 5, 'Viermi intestinali');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (15, 'Calciu', 10, 'Deficit de calciu');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (10, 'Antiparazitar ', 7, 'Paraziti intestinali');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (4, 'Antibiotic ', 7, 'Infectie ');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (6, 'Antiparazitar ', 3, 'Viermi intestinali');
+
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (17, 'Antibiotic ', 10, 'Infectie');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (25, 'Antiparazitar ', 2, 'Viermi intestinali');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (26, 'Antibiotic ', 7, 'Infectie agresiva');
+
+INSERT INTO TRATAMENT (id_ingrijire, medicament, durata_tratament, diagnostic)
+VALUES (23, 'Comprimat deparazitar', 2, 'Capuse');
+
+--inserare tipuri de ingrijire estetica 
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 5, 'Tuns blana', 45);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 6, 'Spalat si uscat', 30);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 7, 'Taiere gheare', 15);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 9, 'Curatare urechi', 10);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 10, 'Periat', 25);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 11, 'Parfumare si tratament blana', 20);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 14, 'Curatare urechi', 12);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 15, 'Spalat si uscat', 30);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 9, 'Tuns blana', 45);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 15, 'Periat', 25);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 10, 'Parfumare si tratament blana', 25);
+
+INSERT INTO tip_ingrijire_estetica(id_ingrijire_e, id_personal, descriere, durata_ingrijire)
+VALUES (tip_ingrijire_estetica_seq.NEXTVAL, 6, 'Spalat si uscat', 20);
+
+
+---inserare sponsori
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Maraton Adoptii de Primavara', TO_DATE('15-04-2024','DD-MM-YYYY'), 'Adop?ie');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Campanie de vaccinare gratuita', TO_DATE('05-03-2024','DD-MM-YYYY'), 'Medical');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Ziua Portilor Deschise', TO_DATE('10-06-2024','DD-MM-YYYY'), 'Promovare');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Strângere de fonduri pentru adaposturi', TO_DATE('25-05-2024','DD-MM-YYYY'), 'Caritabil');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Atelier pentru ingrijirea animalelor', TO_DATE('30-08-2024','DD-MM-YYYY'), 'Educa?ional');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Noaptea voluntarilor', TO_DATE('12-12-2024','DD-MM-YYYY'), 'Voluntariat');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Sarbatori cu blanosi', TO_DATE('18-12-2024','DD-MM-YYYY'), 'Caritabil');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Cunoasteti lumea adoptiei!', TO_DATE('23-09-2025','DD-MM-YYYY'), 'Adoptie');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Animalele junglei', TO_DATE('15-11-2025','DD-MM-YYYY'), 'Adoptie');
+
+INSERT INTO eveniment(id_eveniment, nume_eveniment, data_eveniment, tip_eveniment)
+VALUES (eveniment_seq.NEXTVAL, 'Voluntari uniti', TO_DATE('17-06-2025','DD-MM-YYYY'), 'Voluntariat');
+
+----inserare sponsori
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Vasilescu', 'Ioan', 'Persoana fizica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Filigean', 'Mario', 'Persoana Juridica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Matei', 'Corina', 'Persoana fizica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Adam', 'Antonia', 'Persoana Juridica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Barbu', 'Stefan', 'Persoana fizica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Marcu', 'Laurentiu', 'Persoana Juridica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Dinu', 'Claudia', 'Persoana fizica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Draghici', 'Ilie', 'Persoana Juridica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Prodan', 'Crina', 'Persoana Juridica');
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Gheorghiu', 'Bogdan', 'Persoana fizica');
+
+
+INSERT INTO sponsor (id_sponsor, nume_sponsor, prenume_sponsor, categorie_sponsor)
+VALUES (sponsor_seq.NEXTVAL, 'Grigore', 'Bianca', 'Persoana fizica');
+
+
+--inserare donatii
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 2500.00, 'Cash', 1, 3, 2);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 1500.00, 'Card', 2, 4, 9);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 3400.00, 'Cash', 3, 2, 1);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 2000.00, 'Card', 4, 7, 4);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 750.00, 'Card', 5, 1, 6);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 920.00, 'Cash', 6, 5, 10);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 1200.00, 'Cash', 7, 6, 5);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 880.00, 'Card', 1, 7, 8);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 700.00, 'Cash', 2, 3, 3);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 1950.00, 'Cash', 3, 1, 7);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 1200.00, 'Card', 1, 1, 2);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 1300.00, 'Cash', 2, 1, 4);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 15000.00, 'Card', 2, 8, 3);
+
+INSERT INTO donatie (id_donatie, suma_donatie, metoda_plata, id_adapost, id_eveniment, id_sponsor)
+VALUES (donatie_seq.NEXTVAL, 80.00, 'Card', 4, 10, 5);
+
+
+---inserare eveniment voluntar
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (1,9);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (1,15);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (2,10);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (2, 6);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (2,11);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (3, 5);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (4, 10);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (5,9);   
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (5,7); 
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (6,14);
+
+INSERT INTO EVENIMENT_VOLUNTAR (id_eveniment, id_personal)
+VALUES (7,11);
+
+
+
+
+---inserare sponsor eveniment
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (7,10); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (1,2); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (1,8); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (2,3); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (2,10); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (2,1); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (3,7); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (4,4);
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (4, 7); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (5,1); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (6, 5);
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (6,9); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (6,6); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (1,4); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (10,5); 
+
+INSERT INTO SPONSOR_EVENIMENT (id_eveniment, id_sponsor)
+VALUES (8,3); 
+
+---
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (1,10,5, TO_DATE('17-06-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (2,11,6,TO_DATE('09-03-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (5,15,8,TO_DATE('11-03-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (5,15,10, TO_DATE('23-04-2023','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (27,7,3,TO_DATE('17-11-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (7,9,4,TO_DATE('27-05-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (7,9,9,TO_DATE('24-10-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (1,5,1,TO_DATE('13-12-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (3,11,6,TO_DATE('30-07-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (24,6,2,TO_DATE('12-06-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (24,6,12,TO_DATE('17-04-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (6,14,7,TO_DATE('03-05-2024','DD-MM-YYYY'));
+
+INSERT INTO PRIMESTE (id_animal, id_personal, id_ingrijire_e, data_ingrijire_estetica)
+VALUES (19,10,11,TO_DATE('23-08-2024','DD-MM-YYYY'));
+
+-----------------------------------------------------------------------------------------------------------
+
+
+EXERCITIU 6:
+
+Se cere analiza avansată a stării medicale a animalelor dintr-un adăpost. Astfel, se cere proiectarea și implementarea unui subprogram independent care realizează o analiză detaliată a îngrijirilor medicale acordate animalelor dintr-un adăpost selectat. Pe baza datelor colectate, subprogramul va genera un raport medical complex care va conține lista animalelor care au primit vaccinurile considerate obligatorii, identificarea animalului cu cel mai mare număr de tratamente medicale, se va calcula media îngrijirilor medicale per animal din adăpost și clasificarea animalelor în funcție de nivelul de sănătate (scăzut, mediu, ridicat).
+
+CREATE OR REPLACE PROCEDURE analiza_medicala_adapost(p_id_adapost IN ANIMAL.id_adapost%TYPE) IS
+
+    -- Tablou imbricat pentru animale
+    TYPE animal_info IS RECORD(
+        id_animal ANIMAL.id_animal%TYPE,
+        nume_animal ANIMAL.nume_animal%TYPE,
+        specie ANIMAL.specie%TYPE
+    );
+    
+    TYPE animale_adapost IS TABLE OF animal_info;
+    v_animale animale_adapost;
+
+    -- VARRAY pentru vaccinuri cu dozaj > 1.0
+    TYPE vaccinuri_obligatorii IS VARRAY(5) OF VARCHAR2(50);
+    v_vaccinuri vaccinuri_obligatorii := vaccinuri_obligatorii(
+        'Rabie',
+        'Polivalenta'
+       
+    );
+
+    -- Colectii indexate pentru statistici
+    TYPE stat_med IS TABLE OF INTEGER INDEX BY BINARY_INTEGER;
+    v_total_ingrijiri stat_med;
+    v_tratamente stat_med;
+    v_vaccinari stat_med;
+
+    v_max_tratamente INTEGER := 0;
+    v_media_ingrijiri NUMBER := 0;
+    v_total_animale INTEGER := 0;
+    
+     nivel_sanatate VARCHAR2(10);
+
+BEGIN
+
+    -- Incarcam animalele
+    SELECT id_animal, nume_animal, specie
+    BULK COLLECT INTO v_animale
+    FROM ANIMAL
+    WHERE id_adapost = p_id_adapost;
+
+    v_total_animale := v_animale.COUNT;
+
+    IF v_total_animale = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Nu exista animale in acest adapost.');
+        RETURN;
+    END IF;
+
+
+    -- Calculam statistici per animal
+    FOR i IN 1 .. v_total_animale LOOP
+        v_tratamente(i) := 0;
+        v_vaccinari(i) := 0;
+
+        -- Numar tratamente
+        SELECT COUNT(*)
+        INTO v_tratamente(i)
+        FROM INGRIJIRE_MEDICALA im
+        JOIN TRATAMENT t ON im.id_ingrijire = t.id_ingrijire
+        WHERE im.id_animal = v_animale(i).id_animal;
+
+        -- Numar vaccinari
+        SELECT COUNT(DISTINCT tip_vaccin)
+        INTO v_vaccinari(i)
+        FROM INGRIJIRE_MEDICALA im
+        JOIN VACCINARE v ON v.id_ingrijire = im.id_ingrijire
+        WHERE im.id_animal = v_animale(i).id_animal;
+
+        -- Total ingrijiri
+        v_total_ingrijiri(i) := v_tratamente(i) + v_vaccinari(i);
+
+        -- Maxim tratamente
+        IF v_tratamente(i) > v_max_tratamente THEN
+            v_max_tratamente := v_tratamente(i);
+        END IF;
+
+        -- Media ingrijirilor
+        v_media_ingrijiri := v_media_ingrijiri + v_total_ingrijiri(i);
+    END LOOP;
+
+    v_media_ingrijiri := v_media_ingrijiri / v_total_animale;
+
+    -- Afisam raportul
+    DBMS_OUTPUT.PUT_LINE('---------RAPORT MEDICAL ADAPOST---------');
+
+    -- Animale vaccinate cu toate vaccinurile dorite
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || 'Animale vaccinate complet:');
+    FOR i IN 1 .. v_total_animale LOOP
+        IF v_vaccinari(i) = v_vaccinuri.COUNT THEN
+            DBMS_OUTPUT.PUT_LINE( v_animale(i).nume_animal);
+        END IF;
+    END LOOP;
+
+    -- Animale cu cele mai multe tratamente
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || 'Animale cu cele mai multe tratamente:');
+    FOR i IN 1 .. v_total_animale LOOP
+        IF v_tratamente(i) = v_max_tratamente THEN
+            DBMS_OUTPUT.PUT_LINE('- ' || v_animale(i).nume_animal
+                                 || ' (' || v_max_tratamente || ' tratamente)');
+        END IF;
+    END LOOP;
+
+    -- Media ingrijirilor
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || 'Media îngrijirilor medicale per animal: '
+                         || ROUND(v_media_ingrijiri, 2));
+                         
+     -- Clasificare nivel sanatate
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || 'Clasificarea animalelor dupa nivel de sanatate:');
+    FOR i IN 1 .. v_total_animale LOOP
+        IF v_tratamente(i) <= 1 THEN
+            nivel_sanatate := 'Ridicat';
+        ELSIF v_tratamente(i) <= 3 THEN
+            nivel_sanatate := 'Mediu';
+        ELSE
+            nivel_sanatate := 'Scazut';
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('- ' ||v_animale(i).id_animal|| '  '|| v_animale(i).nume_animal
+                             || ' (' || nivel_sanatate || ')');
+    END LOOP;
+
+END;
+/
+
+
+SET SERVEROUTPUT ON;
+BEGIN
+    analiza_medicala_adapost(1);
+END;
+/
+
+select * from tratament;
+select * from animal;
+select * from ingrijire_medicala;
+select * from vaccinare;
+
+------------------------------------------------------------------------------------------------------------------
+
+
+EXERCITIU 7
+
+Se dorește realizarea unui raport detaliat al activității personalului medical dintr-un adăpost de animale. Raportul se întocmește pentru fiecare medic și va conține: numele acestuia, numărul de animale tratate, numărul total de îngrijiri medicale efectuate, tipurile de tratamente aplicate și tipurile de vaccinuri aplicate. Dacă un medic a efectuat mai mult de 3 îngrijiri medicale, subprogramul trebuie să îi majoreze salariul cu 5% și să reflecte această modificare în baza de date, sau să îl micșoreze dacă a efectuat mai puțin de 2 îngrijiri medicale. La raport se adaugă și o analiză a tipului preponderent de îngrijire_medicală efectuată, iar medicilor care au efectuat mai mult de 5 îngrijiri li se va acorda titlul de medic cu experiență. O să se menționeze și dacă un medic nu a efectuat niciun fel de îngrijire medicală. 
+
+
+CREATE OR REPLACE PROCEDURE raport_activitate_medicala IS
+
+    --facem un cursor in care sa retinem informatiile despre medici
+    CURSOR c_medici IS
+        SELECT p.id_personal,p.nume_personal,p.prenume_personal,m.salariu
+        FROM personal p
+        JOIN medic m ON p.id_personal = m.id_personal; --ma folosesc de join ca sa pot prelua infromatii din  ambele tabele
+
+
+
+---cursor parametrizat, dependent de celalalt cursor
+    CURSOR c_ingrijiri_medicale (p_id_medic personal.id_personal%TYPE) IS 
+        SELECT im.id_animal,t.medicament,v.tip_vaccin
+        FROM ingrijire_medicala im
+        LEFT JOIN tratament t ON im.id_ingrijire=t.id_ingrijire
+        LEFT JOIN vaccinare v ON im.id_ingrijire=v.id_ingrijire
+        WHERE im.id_personal=p_id_medic;
+
+    v_nr_animale   INTEGER;
+    v_nr_ingrijiri INTEGER;
+    v_salariu_nou  medic.salariu%TYPE;
+    v_nr_tratamente INTEGER;
+    v_nr_vaccinari  INTEGER;
+    v_tip_dominant  VARCHAR2(20);
+
+
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('----------RAPORT ACTIVITATE PERSONAL MEDICAL-----------');
+
+    FOR medic_rec IN c_medici LOOP
+
+        v_nr_animale:=0;
+        v_nr_ingrijiri:=0;
+        v_nr_tratamente:=0;
+        v_nr_vaccinari:=0;
+
+
+        DBMS_OUTPUT.PUT_LINE(CHR(10) || 'Medic: ' ||medic_rec.nume_personal || ' ' ||medic_rec.prenume_personal);
+        
+        ---pentru fiecare medic intocmim raportul
+        FOR ing_rec IN c_ingrijiri_medicale(medic_rec.id_personal) LOOP
+            
+            
+            ---prima data analizam nr si tipul de ingrijiri efectuate
+            
+            v_nr_ingrijiri:=v_nr_ingrijiri + 1;
+
+            DBMS_OUTPUT.PUT('  Animal ID: ' || ing_rec.id_animal);
+
+            IF ing_rec.medicament IS NOT NULL THEN
+                DBMS_OUTPUT.PUT(' | Tratament: ' || ing_rec.medicament);
+            END IF;
+
+            IF ing_rec.tip_vaccin IS NOT NULL THEN
+                DBMS_OUTPUT.PUT(' | Vaccin: ' || ing_rec.tip_vaccin);
+            END IF;
+            
+            IF ing_rec.medicament IS NOT NULL THEN
+                v_nr_tratamente:=v_nr_tratamente + 1;
+            END IF;
+            
+            IF ing_rec.tip_vaccin IS NOT NULL THEN
+                v_nr_vaccinari:=v_nr_vaccinari + 1;
+            END IF;
+
+
+            DBMS_OUTPUT.NEW_LINE;
+        END LOOP;
+        
+        ---aflam cate animale a tratat
+
+        SELECT COUNT(DISTINCT id_animal)
+        INTO v_nr_animale
+        FROM ingrijire_medicala
+        WHERE id_personal=medic_rec.id_personal;
+
+        DBMS_OUTPUT.PUT_LINE('Numar animale tratate: ' || v_nr_animale);
+        DBMS_OUTPUT.PUT_LINE('Numar total ingrijiri medicale: ' || v_nr_ingrijiri);
+        
+        ---analiza ce fel de ingrijire medicala e efectuata preponderent
+        IF v_nr_tratamente>v_nr_vaccinari THEN
+            v_tip_dominant:='Tratamente';
+        ELSIF v_nr_vaccinari>v_nr_tratamente THEN
+            v_tip_dominant:= 'Vaccinari';
+        ELSE
+            v_tip_dominant:= 'Echilibrat';
+        END IF;
+        
+        DBMS_OUTPUT.PUT_LINE('Tip dominant de ingrijire: ' || v_tip_dominant);
+        
+        ---gestionarea modificarii salariului se face in functie de nr de ingrijiri
+        IF v_nr_ingrijiri>3 THEN
+             v_salariu_nou:=medic_rec.salariu * 1.05;
+
+            UPDATE medic
+            SET salariu=v_salariu_nou
+            WHERE id_personal=medic_rec.id_personal;
+
+            DBMS_OUTPUT.PUT_LINE('Salariu majorat cu 5% -> ' ||
+                                 ROUND(v_salariu_nou, 2));
+            ELSIF v_nr_ingrijiri<2 THEN
+            v_salariu_nou:=medic_rec.salariu* 0.95;
+        
+            UPDATE medic
+            SET salariu=v_salariu_nou
+            WHERE id_personal=medic_rec.id_personal;
+        
+            DBMS_OUTPUT.PUT_LINE('ATENTIE: activitate medicala scazuta!');
+            DBMS_OUTPUT.PUT_LINE('Salariu diminuat cu 5% -> ' ||
+                                 ROUND(v_salariu_nou, 2));
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Salariu nemodificat.');
+        END IF;
+        
+        IF v_nr_ingrijiri>5 THEN
+            DBMS_OUTPUT.PUT_LINE('Medic cu performanta ridicata.');
+        END IF;
+        
+        IF v_nr_ingrijiri=0 THEN
+            DBMS_OUTPUT.PUT_LINE('NU a efectuat nicio ingrijire medicala.');
+        END IF;
+
+    END LOOP;
+
+--    COMMIT;
+END;
+/
+
+SET SERVEROUTPUT ON;
+BEGIN
+    raport_activitate_medicala;
+END;
+/
+
+SELECT * FROM MEDIC;
+rollback;
+
+
+------------------------------------------------------------------------------------------------------------------
+
+EXERCITIU 8
+
+Se cere analizarea ratei de succes a fiecărui eveniment, astfel implementându-se un sistem complet de evaluare a performanței evenimentelor de strângere de fonduri organizate de adăpost. Funcția va analiza aspecte financiare, logistice și de participare pentru a determina dacă un eveniment a atins obiectivele stabilite.
+
+Se calculează un scor care are ca și valoare inițială, valoarea sumei donațiilor strânse în cadrul evenimentului. Pe lângă scorul inițial se pot aplica anumite bonusuri sau penalizări dacă sunt sau nu sunt îndeplinite anumite condiții.
+
+
+
+CREATE OR REPLACE FUNCTION analiza_eveniment(p_id_eveniment EVENIMENT.id_eveniment%TYPE) RETURN VARCHAR2 IS
+
+    v_suma_donatii NUMBER;
+    v_nr_sponsori NUMBER;
+    v_medie_donatie NUMBER;
+    v_scor         NUMBER;
+    
+    
+    
+    --initializare exceptii noi
+    ex_eveniment_fara_donatii   EXCEPTION;
+    
+    ---evenimentul neviabil este evenimentul cu un scor negativ
+    ex_eveniment_neviabil       EXCEPTION;
+    
+    ---evenimentul suspicios primeste donatii prea mari(>10000) de la un singur sponsor
+    ex_eveniment_suspicios      EXCEPTION;
+    
+    BEGIN
+    
+        SELECT NVL(SUM(d.suma_donatie), 0),
+        COUNT(DISTINCT se.id_sponsor),
+        NVL(AVG(d.suma_donatie), 0)
+
+        
+        INTO
+            v_suma_donatii,
+            v_nr_sponsori,
+            v_medie_donatie
+        FROM EVENIMENT E
+            LEFT JOIN DONATIE d ON e.id_eveniment=d.id_eveniment
+            LEFT JOIN SPONSOR_EVENIMENT se ON e.id_eveniment=se.id_eveniment
+        WHERE e.id_eveniment=p_id_eveniment
+        GROUP BY e.id_eveniment;
+        DBMS_OUTPUT.PUT_LINE(v_nr_sponsori);
+        v_scor := v_suma_donatii;
+
+        IF v_suma_donatii=0 THEN
+            RAISE ex_eveniment_fara_donatii;
+        END IF;
+
+        
+        
+        --sectiune de  bonusuri
+        IF v_nr_sponsori >=2 THEN
+            v_scor:=v_scor+1000;
+        END IF;
+        
+        IF v_suma_donatii >=3000 THEN 
+            v_scor:= v_scor+2000;
+        END IF;
+        
+        
+        --sectiune de penalizari
+        IF v_nr_sponsori>0 AND v_suma_donatii<100 THEN
+            v_scor:=v_scor-500;
+        END IF;
+        
+        IF v_scor<=0 THEN
+            RAISE ex_eveniment_neviabil;
+        END IF;
+        
+        IF v_suma_donatii>10000 AND v_nr_sponsori=1 THEN 
+            RAISE ex_eveniment_suspicios;
+        END IF;
+        
+        
+        ---clasificarea in functie de scorul obtinut
+        
+        IF v_scor>=7000 THEN 
+            RETURN 'Eveniment excelent (scor=' || v_scor || ')';
+        ELSIF v_scor>=2500 THEN
+            RETURN 'Eveniment reusit! (scor= ' || v_scor ||')';
+        ELSE
+           RETURN 'Eveniment modest (scor=' || v_scor || ')';
+        END IF;
+        
+        
+        
+        ---gestionare aruncari exceptii
+        EXCEPTION
+            WHEN ex_eveniment_fara_donatii THEN
+                RETURN 'EROARE: Eveniment fara donatii!';
+             WHEN ex_eveniment_neviabil THEN
+                RETURN 'EROARE: Eveniment neviabil financiar!';
+             WHEN ex_eveniment_suspicios THEN
+                RETURN 'EROARE: Eveniment cu donatii mari care ridica suspiciuni!';
+            WHEN NO_DATA_FOUND THEN
+                RETURN 'Eveniment inexistent!';
+            WHEN TOO_MANY_ROWS THEN
+                RETURN 'Date inconsistente.';
+            WHEN OTHERS THEN 
+                RETURN 'Eroare: '   ||SQLERRM;
+            
+  
+        
+    END analiza_eveniment;
+    /
+    
+    
+SELECT analiza_eveniment(1) FROM DUAL;
+SELECT analiza_eveniment(2) FROM DUAL;
+SELECT analiza_eveniment(3) FROM DUAL;
+SELECT analiza_eveniment(4) FROM DUAL;
+SELECT analiza_eveniment(5) FROM DUAL;
+SELECT analiza_eveniment(6) FROM DUAL;
+SELECT analiza_eveniment(7) FROM DUAL;
+
+---EVENIMENT CU DONATII PREA MARI- SUSPICIOS
+SELECT analiza_eveniment(8) FROM DUAL;
+
+---evenimentul nu are nicio donatie
+SELECT analiza_eveniment(9) FROM DUAL;
+
+---evenimentul o sa fie neviabil pentru ca evenimentul cu id-ul 10 a primit o singura donatie de 80 de lei
+SELECT analiza_eveniment(10) FROM DUAL;
+
+--evenimentul nu exista
+SELECT analiza_eveniment(100) FROM DUAL;
+
+
+SELECT * FROM DONATIE;
+
+---------------------------------------------------------------------------------------------------
+
+EXERCITIU 9
+
+Se cere să se realizeze un raport detaliat pentru fiecare adăpost, în care se cere analizarea fiecărui animal adoptat într-o perioadă dată. Se implementează o procedură care are 3 parametrii( adapostul in care se face raportul, data de început, data de sfârșit). 
+
+CREATE OR REPLACE PROCEDURE raport_ingrijiri_adoptie (
+    p_id_adapost   IN adapost.id_adapost%TYPE,
+    p_data_start   IN DATE,
+    p_data_end     IN DATE
+) IS
+    -- exceptii definite 
+    ex_adapost_inexistent EXCEPTION;
+    ex_fara_adoptii       EXCEPTION;
+    ex_fara_ingrijiri     EXCEPTION;
+
+    v_count_adapost NUMBER;
+    v_count_adoptii NUMBER;
+    v_count_ingrijiri NUMBER;
+
+BEGIN
+    -- prima data verificam existenta adapostului
+    SELECT COUNT(*)
+    INTO v_count_adapost
+    FROM adapost
+    WHERE id_adapost = p_id_adapost;
+
+    IF v_count_adapost = 0 THEN
+        RAISE ex_adapost_inexistent;
+    END IF;
+
+    ---verificam daca exista adoptii la adapostul specificat in perioada data ca si parametru
+    SELECT COUNT(*)
+    INTO v_count_adoptii
+    FROM adoptie ad
+    JOIN animal a ON ad.id_animal = a.id_animal
+    WHERE a.id_adapost = p_id_adapost
+      AND ad.data_adoptiei BETWEEN p_data_start AND p_data_end;
+
+    IF v_count_adoptii = 0 THEN
+        RAISE ex_fara_adoptii;
+    END IF;
+
+    --daca exista animale adoptate in perioada data, dar nu au primit niciun fel de ingrijire, atunci se ridica alta exceptie
+    SELECT COUNT(*)
+    INTO v_count_ingrijiri
+    FROM adoptie ad
+    JOIN animal a ON ad.id_animal = a.id_animal
+    LEFT JOIN ingrijire_medicala im ON im.id_animal = a.id_animal
+    LEFT JOIN primeste p ON p.id_animal = a.id_animal
+    WHERE a.id_adapost = p_id_adapost
+      AND ad.data_adoptiei BETWEEN p_data_start AND p_data_end;
+
+    IF v_count_ingrijiri = 0 THEN
+        RAISE ex_fara_ingrijiri;
+    END IF;
+
+
+    DBMS_OUTPUT.PUT_LINE('-----------RAPORT COMPLET-------------');
+    -- raportul complet
+    FOR rec IN (
+        SELECT
+            a.nume_animal,
+            a.specie,
+            ad.data_adoptiei,
+            im.id_ingrijire,
+            t.tip_vaccin,
+            tr.medicament,
+            ie.descriere AS ingrijire_estetica,
+            per.nume_personal || ' ' || per.prenume_personal AS responsabil
+            
+        FROM adoptie ad
+        JOIN animal a ON ad.id_animal = a.id_animal
+        JOIN adapost ap ON a.id_adapost = ap.id_adapost
+        LEFT JOIN ingrijire_medicala im ON im.id_animal = a.id_animal
+        LEFT JOIN vaccinare t ON t.id_ingrijire = im.id_ingrijire
+        LEFT JOIN tratament tr ON tr.id_ingrijire = im.id_ingrijire
+        LEFT JOIN primeste pr ON pr.id_animal = a.id_animal
+        LEFT JOIN tip_ingrijire_estetica ie ON ie.id_ingrijire_e = pr.id_ingrijire_e
+        LEFT JOIN personal per ON per.id_personal = COALESCE(im.id_personal, pr.id_personal)
+        WHERE ap.id_adapost = p_id_adapost
+          AND ad.data_adoptiei BETWEEN p_data_start AND p_data_end
+    ) LOOP
+        DBMS_OUTPUT.PUT_LINE('Animal: ' || rec.nume_animal ||' | Specie: ' || rec.specie ||
+            ' | Adoptat la: ' || rec.data_adoptiei ||' | Vaccin: ' || NVL(rec.tip_vaccin, 'N/A') ||
+            ' | Tratament: ' || NVL(rec.medicament, 'N/A') ||' | Ingrijire estetica: ' || NVL(rec.ingrijire_estetica, 'N/A') ||
+            ' | Responsabil: ' || NVL(rec.responsabil, 'N/A') 
+        );
+        
+        DBMS_OUTPUT.PUT_LINE('---------------------------------------------------------------------------');
+    END LOOP;
+
+EXCEPTION
+    WHEN ex_adapost_inexistent THEN
+        DBMS_OUTPUT.PUT_LINE('Eroare: Adapostul specificat nu exista.');
+
+    WHEN ex_fara_adoptii THEN
+        DBMS_OUTPUT.PUT_LINE('Eroare: Nu exista adoptii in perioada specificata.');
+
+    WHEN ex_fara_ingrijiri THEN
+        DBMS_OUTPUT.PUT_LINE('Eroare: Animalele adoptate nu au primit ingrijiri.');
+
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Eroare necunoscuta: ' || SQLERRM);
+END raport_ingrijiri_adoptie;
+/
+
+
+SET SERVEROUTPUT ON;
+
+BEGIN
+    raport_ingrijiri_adoptie(1, DATE '2020-01-01', DATE '2024-12-31');
+END;
+/
+
+--nu exista adapostul
+BEGIN
+    raport_ingrijiri_adoptie(999, DATE '2023-01-01', DATE '2023-12-31');
+END;
+/
+
+-- fara adoptii in perioada determinata
+BEGIN
+    raport_ingrijiri_adoptie(1, DATE '2025-01-01', DATE '2025-12-31');
+END;
+/
+
+
+
+---------------------------------------------------------------------------------------------------------------
+
+EXERCITIU 10
+
+Se cere implementarea unui trigger care să se declanșeze pentru comenzile INSERT/UPDATE/DELETE ale tabelului ANIMAL.
+
+	În cazul în  care un nou animal este adus la un adăpost, trebuie să se verifice statusul aferent adăpostului și să aibă loc următoarele acțiuni.
+	
+•	La inserarea unui nou animal să se afișeze un mesaj reprezentativ: „Un nou animal a fost adăugat!” și să se afișeze câte animale se află în adăposturi după inserarea lui;
+•	La ștergerea unui animal să se afișeze câte animale au mai rămas în adăposturi;
+•	La un update al statusului să se afișeze modificarea acestuia(ex: „Statusul animalului a fost modificat!”) 
+•	La fiecare inserare să se verifice să nu se depășească, capacitatea maximă a adăpostului la care este înscris.
+CREATE OR REPLACE TRIGGER trig_animal
+FOR INSERT OR UPDATE OR DELETE ON animal
+COMPOUND TRIGGER
+
+    v_nr_animale NUMBER;
+    v_randuri_afectate NUMBER := 0;
+    
+    ----before each row
+    
+    ---fac verificarile inainte de inserari
+    BEFORE EACH ROW IS
+        v_capacitate NUMBER;
+        v_ocupare NUMBER;
+        
+    BEGIN
+        
+        --ma asigur ca nu depasesc capacitatea adapostului inainte de inserare
+        IF INSERTING THEN
+            SELECT capacitate_adapost
+            INTO v_capacitate
+            FROM adapost
+            WHERE id_adapost=: NEW.id_adapost;
+            
+            SELECT COUNT(*)
+            INTO v_ocupare
+            FROM animal
+            WHERE id_adapost =: NEW.id_adapost;
+            
+            IF v_ocupare>=v_capacitate THEN
+                RAISE_APPLICATION_ERROR(-20001, 'Capacitatea   maxima a fost depasita!');
+            END IF;
+        END IF;
+        
+        ---vrific sa nu incerc s? schimb statusul unui animal care e deja adoptat
+      
+    END BEFORE EACH ROW;
+    
+     AFTER EACH ROW IS
+    BEGIN
+
+        v_randuri_afectate := v_randuri_afectate + 1;
+    END AFTER EACH ROW;
+    ---after statement
+    
+    AFTER STATEMENT IS
+    
+    BEGIN
+    
+        --daca nu exista animalul pe care vreau sa il sterg/modific arunc o eroare
+        IF (UPDATING OR DELETING) AND v_randuri_afectate = 0 THEN
+            RAISE_APPLICATION_ERROR(
+                -20003,
+                'Animalul nu exista. Operatia nu poate fi efectuata!'
+            );
+        END IF;
+        
+        
+        SELECT COUNT(*)
+        INTO v_nr_animale
+        FROM animal;
+        
+        IF INSERTING THEN
+            DBMS_OUTPUT.PUT_LINE('Animalul a fost adaugat cu succes!');
+            DBMS_OUTPUT.PUT_LINE('Numarul curent de animale: ' || v_nr_animale);
+            
+        ELSIF DELETING THEN
+            DBMS_OUTPUT.PUT_LINE('Animalul a fost sters cu succes!');
+            DBMS_OUTPUT.PUT_LINE('Numarul curent de animale: ' || v_nr_animale);
+            
+        ELSIF UPDATING THEN 
+            DBMS_OUTPUT.PUT_LINE('Statusul animalului a fost modificat!');
+        END IF;
+    END AFTER STATEMENT;
+    
+    
+    END trig_animal;
+     /
+     
+SET SERVEROUTPUT ON;
+
+--UPDATE animal
+--SET status = 'Neadoptat'
+--WHERE id_animal = 3;
+--
+--INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+--VALUES ('Chipi', 'pisica', 'siameza', 'Neadoptat', 6);
+--
+--INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+--VALUES ('Cip', 'papagal', 'perus', 'Neadoptat', 6);
+--
+--INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+--VALUES ('Kiki', 'caine', 'bichon', 'Neadoptat', 6);
+--
+--INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+--VALUES ('Marco', 'caine', 'maidanez', 'Neadoptat', 6);
+--
+--INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+--VALUES ('Tomas', 'pisica', 'siameza', 'Neadoptat', 6);
+--
+--INSERT INTO animal (nume_animal, specie, rasa, status,  id_adapost)
+--VALUES ('Pumba', 'pisica', 'birmaneza', 'Neadoptat', 6);
+
+
+--DELETE FROM animal
+--WHERE id_animal = 53;
+--
+--
+--UPDATE animal
+--SET status = 'Adoptat'
+--WHERE id_animal = 10;
+--
+--
+--UPDATE animal
+--SET status = 'Adoptat'
+--WHERE id_animal = 1000;
+--
+--
+--
+--ROLLBACK;
+--SELECT * FROM ADAPOST;
+--SELECT * FROM ANIMAL;
+
+----------------------------------------------------------------------------------------------------------
+
+EXERCITIU 11
+
+Se cere definirea unui trigger de tip LMD la nivel de linie care să se aplice pe tabelul ADOPTIE și verifică pentru fiecare nouă adopție:
+•	La inserarea unei adopții, actualizează statusul animalului la „Adoptat”
+•	La ștergerea unei adopții, statusul animalului revine la „Neadoptat”
+•	La UPDATE id_client, afișează clientul vechi și cel nou
+•	La inserare, verifică dacă animalul nu este deja adoptat
+•	La UPDATE data_adoptiei, validează să nu fie în viitor.
+
+
+CREATE OR REPLACE TRIGGER trg_adoptie
+BEFORE INSERT OR UPDATE OR DELETE ON ADOPTIE
+FOR EACH ROW --aici practic se defineste ca  ecomanda de timp lmd la nivel de linie
+
+DECLARE
+    v_status_animal animal.status%TYPE;
+    
+BEGIN
+    
+    IF INSERTING THEN
+        SELECT status 
+        INTO v_status_animal
+        FROM ANIMAL
+        WHERE id_animal =: NEW.id_animal; ---retin statusul noului animal
+        
+    IF v_status_animal='Adoptat' THEN
+        RAISE_APPLICATION_ERROR(-20100, 'Animalul este deja adoptat!');
+    ELSE 
+         UPDATE animal
+        SET status='Adoptat'
+        WHERE id_animal =: NEW.id_animal;
+        DBMS_OUTPUT.PUT_LINE('Animalul a fost adoptat!');  ---aici o sa apara doua output uri pentru ca se va declansa si trigger-ul de la ex 10
+    END IF;
+    END IF;
+    
+    IF DELETING THEN
+        UPDATE animal
+        SET status='Neadoptat'
+        WHERE id_animal =: OLD.id_animal;
+    END IF;
+    
+    IF UPDATING('id_client') THEN
+        DBMS_OUTPUT.PUT_LINE('Client vechi: '|| :OLD.id_client || ' | Client nou: ' || :NEW.id_client);
+        
+    END IF;
+    
+    IF UPDATING('data_adoptiei') THEN
+        IF: NEW.data_adoptiei> sysdate THEN 
+            RAISE_APPLICATION_ERROR(-20101, 'Data adoptiei nu poate sa fie in viitor');
+        END IF;
+    END IF;
+    
+END trg_adoptie;
+/
+
+--INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+--VALUES (adoptie_seq.NEXTVAL, 16, 7, TO_DATE('19-02-2024','DD-MM-YYYY'));
+--
+--DELETE FROM ADOPTIE
+--WHERE id_adoptie=16;
+--
+--UPDATE ADOPTIE
+--SET data_adoptiei=TO_DATE('19-02-2027','DD-MM-YYYY')
+--WHERE id_adoptie=5;
+--
+--UPDATE ADOPTIE
+--SET id_client=3
+--WHERE id_adoptie=5;
+--
+--
+--INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+--VALUES (adoptie_seq.NEXTVAL, 1, 7, TO_DATE('19-04-2024','DD-MM-YYYY'));
+--
+--rollback;
+--SELECT * FROM ADOPTIE;
+--
+--select * from animal;
+
+
+
+-------------------------------------------------------------------------------------------------------------
+
+EXERCITIU 12
+
+Se cere implemntarea unui trigger care este declansat de fiecare dată când se efectuează o operație LDD (ALTER, CREATE, etc.) asupra unui tabel. Operatiile permise, pe tabelele sau coloanele permise, vor fi stocate în tabela AUDIT_DDL, un istoric al comenzilor LDD executate. Se interzice stergerea tabelelor( DROP TABLE) asociative SPONSOR_EVENIMENT, PRIMESTE, EVENIMENT_VOLUNTAR sau alterarea coloanei SALARIU sau a coloanei CNP_PERSONAL din tabelul PERSONAL, fiind considerate date sensibile.
+
+
+
+CREATE OR REPLACE TRIGGER trig_ddl
+AFTER DDL ON SCHEMA
+DECLARE
+
+
+    tip_obiect    VARCHAR2(50) := ORA_DICT_OBJ_TYPE;
+    nume_obiect   VARCHAR2(50) := ORA_DICT_OBJ_NAME;
+    comanda       VARCHAR2(50) := ORA_SYSEVENT;
+    utilizator    VARCHAR2(50) := SYS_CONTEXT('USERENV', 'SESSION_USER');
+    sesiune       VARCHAR2(50) := SYS_CONTEXT('USERENV', 'SESSIONID');
+    mesaj_eroare    VARCHAR2(200);
+
+    -- lista de tabele critice
+    tabele_critice SYS.ODCIVARCHAR2LIST := SYS.ODCIVARCHAR2LIST('EVENIMENT_VOLUNTAR','SPONSOR_EVENIMENT','PRIMESTE', 'PERSONAL');
+   
+
+    i INTEGER;
+BEGIN
+    -- verificam tabelele critice
+    FOR i IN 1 .. tabele_critice.COUNT LOOP
+        IF tip_obiect = 'TABLE' AND nume_obiect = tabele_critice(i) THEN
+            mesaj_eroare := 'UTILIZATOR ' || utilizator || ' nu are permisiune pentru ' || comanda || ' pe tabela ' || nume_obiect;
+            RAISE_APPLICATION_ERROR(-20500, mesaj_eroare);
+        END IF;
+    END LOOP;
+
+  
+    -- aici avem audit ul, tabelul in care stocam orice operatie ddl permisa
+    INSERT INTO AUDIT_DDL(
+        utilizator, 
+        tip_comanda, 
+        nume_obiect, 
+        tip_obiect, 
+        data_comanda,
+        ora_comanda,
+        sesiune
+    ) VALUES (
+        utilizator,
+        comanda,
+        nume_obiect,
+        tip_obiect,
+        SYSDATE,
+        TO_CHAR(SYSTIMESTAMP,'HH24:MI:SS.FF'),
+        sesiune
+    );
+END;
+/
+
+
+------------------------------------------------------------------------------------------------------------
+
+CERINTA 13
+
+Se cere simularea fluxului aferent unui proces de adopție complet. Un client poate s[ faca o programare la un adapost, sa acceseze informații despre fiecare adăpost din schema bazei noastre de date și despre fiecare animal din aceasta. Pentru animalul de care este interesat  i se va întocmi un raport detaliat care include istoricul îngrijirilor sale medicale și al celor estetice. După analizarea opțiunilor pe care le are, clientul poate decide dacă alege să adopte un animal sau nu. Dacă alege să adopte un animal, atunci se va realiza adopția și statusul animalului va fi marcat drept „Adoptat” în baza de date. Clientului i se vor furniza și numele medicilor care au tratat animăluțul, cât și voluntarii care s-au ocupat de animal.
+
+
+CREATE OR REPLACE PACKAGE pachet_flux_adoptie AS
+
+
+    ---declarare tipuri de date
+    
+    TYPE t_ingrijire_medicala IS RECORD (
+        tip_ingrijire      VARCHAR2(50),
+        descriere          VARCHAR2(200),
+        nume_medic      personal.nume_personal%TYPE
+    );
+
+    TYPE t_lista_ingrijiri_medicale IS TABLE OF t_ingrijire_medicala;  ---tabel imbricat folosit special pentru raportul medical
+    
+    TYPE t_ingrijire_estetica IS RECORD (
+        durata_ingrijire      VARCHAR2(50),
+        descriere          VARCHAR2(200),
+        nume_voluntar      personal.nume_personal%TYPE
+    );
+
+    TYPE t_lista_ingrijiri_estetice IS TABLE OF t_ingrijire_estetica;   ---tabel folosit special pentru afisarea ingrijirilor estetice primite de un animal
+    
+    
+     TYPE t_adapost_info IS RECORD (
+        id_adapost        NUMBER,
+        nume_adapost      VARCHAR2(100),
+        adresa_adapost    VARCHAR2(200),
+        capacitate        NUMBER,
+        nr_neadoptate     NUMBER
+    );---informatiile despre fiecare adapost
+
+    TYPE t_adaposturi_indexate IS TABLE OF t_adapost_info
+        INDEX BY PLS_INTEGER;
+    
+        
+    ----proceduri
+    
+    ---stochez toate adaposturile intr un tabel
+    PROCEDURE incarca_adaposturi;  
+    
+    --pentru un tabel dat, afisez toate animalele neadoptate din acel adapost
+    PROCEDURE alege_adapost_afisare_animale(p_id_adapost IN NUMBER);
+    
+    ---procedura are rolul de a adauga adoptia in baza de date si de a modifica statusul animalului
+    PROCEDURE realizeaza_adoptie(p_id_client NUMBER, p_id_animal NUMBER);
+    
+    --functie folosita pentru rulare in care se afiseaza meniul complet de adaposturi cu animale
+    PROCEDURE informatii;
+    
+    PROCEDURE flux_adoptie(p_id_client  NUMBER,p_id_adapost NUMBER,p_id_animal NUMBER,p_raspuns NUMBER);
+    
+    ---facem si o programare care sa ne permita adoptia
+    PROCEDURE realizeaza_programare(p_id_client  NUMBER,p_id_adapost NUMBER,p_data_programare DATE DEFAULT SYSDATE);
+
+    
+    
+    ----functii
+    
+    --verificam ca statusul e neadoptat
+    FUNCTION este_eligibil_adoptie(p_id_animal NUMBER) RETURN BOOLEAN;
+    
+    ---obtinem raportul medical
+    FUNCTION obtine_raport_medical_animal(p_id_animal NUMBER) RETURN t_lista_ingrijiri_medicale;
+    
+    ---obtine, raportul estetic
+    FUNCTION obtine_raport_estetic_animal(p_id_animal NUMBER) RETURN t_lista_ingrijiri_estetice;
+    
+    
+END pachet_flux_adoptie;
+
+/
+
+CREATE OR REPLACE PACKAGE BODY pachet_flux_adoptie AS
+    v_adaposturi t_adaposturi_indexate;
+
+    ----FUNCTII
+    
+        FUNCTION este_eligibil_adoptie(p_id_animal NUMBER) RETURN BOOLEAN IS
+            v_status animal.status%TYPE;
+        BEGIN
+            SELECT status
+            INTO v_status
+            FROM animal
+            WHERE id_animal = p_id_animal;
+        
+            RETURN v_status = 'Neadoptat';  ---se verifica statusul
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RETURN FALSE;
+        END;
+--------------------------------------------------------------------------------------------------------------------
+FUNCTION obtine_raport_medical_animal(p_id_animal NUMBER)
+RETURN t_lista_ingrijiri_medicale IS
+    v_lista t_lista_ingrijiri_medicale := t_lista_ingrijiri_medicale();
+    v_index NUMBER := 0;
+
+    v_tip_vaccin vaccinare.tip_vaccin%TYPE;
+    v_nr_doze   vaccinare.nr_doze%TYPE;
+    v_medicament tratament.medicament%TYPE;
+    v_diagnostic tratament.diagnostic%TYPE;
+BEGIN
+    FOR rec IN (
+        SELECT im.id_ingrijire, im.tip_ingrijire_medicala, p.nume_personal
+        FROM ingrijire_medicala im
+        JOIN personal p ON im.id_personal = p.id_personal
+        WHERE im.id_animal = p_id_animal
+    ) LOOP
+        -- Extind lista și obținem indexul corect
+        v_lista.EXTEND;
+        v_index := v_lista.COUNT;
+
+        -- Setăm numele medicului
+        v_lista(v_index).nume_medic := rec.nume_personal;
+
+        -- Setăm tipul și descrierea în funcție de tipul ingrijirii
+        IF rec.tip_ingrijire_medicala = 'vac' THEN
+            v_lista(v_index).tip_ingrijire := 'Vaccinare';
+            BEGIN
+                SELECT tip_vaccin, nr_doze
+                INTO v_tip_vaccin, v_nr_doze
+                FROM vaccinare
+                WHERE id_ingrijire = rec.id_ingrijire;
+                v_lista(v_index).descriere := 'Vaccinare efectuata cu vaccinul "' || v_tip_vaccin || '", nr doze: ' || v_nr_doze;
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    v_lista(v_index).descriere := 'Date vaccin lipsa';
+            END;
+
+        ELSIF rec.tip_ingrijire_medicala = 't' THEN
+            v_lista(v_index).tip_ingrijire := 'Tratament';
+            BEGIN
+                SELECT medicament, diagnostic
+                INTO v_medicament, v_diagnostic
+                FROM tratament
+                WHERE id_ingrijire = rec.id_ingrijire;
+                v_lista(v_index).descriere :='Tratament cu medicamentul "' || v_medicament || '", diagnostic: ' || v_diagnostic;
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    v_lista(v_index).descriere := 'Date tratament lipsa';
+            END;
+
+        ELSE
+            v_lista(v_index).tip_ingrijire := rec.tip_ingrijire_medicala;
+            v_lista(v_index).descriere := 'Descriere lipsa';
+        END IF;
+
+    END LOOP;
+
+    RETURN v_lista;
+END;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------    
+    --facem si rapportul estetic
+    FUNCTION obtine_raport_estetic_animal(p_id_animal NUMBER) RETURN t_lista_ingrijiri_estetice IS    
+        v_lista t_lista_ingrijiri_estetice:= t_lista_ingrijiri_estetice();
+        v_index NUMBER :=0;
+        
+        v_descriere_estetica tip_ingrijire_estetica.descriere%TYPE;
+        v_durata_ingrijire   tip_ingrijire_estetica.durata_ingrijire%TYPE;
+        
+        BEGIN
+        
+            FOR rec IN
+            (
+                ---ne vom folosi de tabel primeste asociativa ca sa putem determina numele personalului, descrierea si durata
+                SELECT es.descriere, es.durata_ingrijire, p.nume_personal
+                FROM primeste pr
+                JOIN tip_ingrijire_estetica es ON pr.id_ingrijire_e=es.id_ingrijire_e
+                JOIN personal p ON p.id_personal =pr.id_personal
+                WHERE p_id_animal=pr.id_animal
+                     
+                
+            )LOOP
+            v_index := v_index + 1;
+        v_lista.EXTEND;
+
+        v_lista(v_index).durata_ingrijire := rec.durata_ingrijire;
+        v_lista(v_index).descriere        := rec.descriere;
+        v_lista(v_index).nume_voluntar    := rec.nume_personal;
+            
+            END LOOP;
+            
+            RETURN v_lista;
+        END;
+        
+        
+        
+        -----proceduri
+        
+        
+               PROCEDURE realizeaza_programare(
+            p_id_client       NUMBER,
+            p_id_adapost      NUMBER,
+            p_data_programare DATE DEFAULT SYSDATE
+        ) IS
+            v_count NUMBER;
+        BEGIN
+            -- verific daca exista clientul
+            
+            
+            SELECT COUNT(*) INTO v_count FROM client WHERE id_client = p_id_client;
+            IF v_count = 0 THEN
+                DBMS_OUTPUT.PUT_LINE('Clientul nu exista.');
+                RETURN;
+            END IF;
+        
+            --veridifc daca adapostul esxist
+            SELECT COUNT(*) INTO v_count FROM adapost WHERE id_adapost= p_id_adapost;
+            IF v_count = 0 THEN
+                DBMS_OUTPUT.PUT_LINE('Adapostul nu exista');
+                RETURN;
+            END IF;
+        
+            --INSEREZ PROGRAMAREA
+            INSERT INTO programare(id_programare, id_client, id_adapost, data_programare)
+            VALUES (programare_seq.NEXTVAL, p_id_client, p_id_adapost, p_data_programare);
+        
+            DBMS_OUTPUT.PUT_LINE('Programarea a fost realizata cu succes!');
+            DBMS_OUTPUT.PUT_LINE('Client ID: ' || p_id_client || ', Adapost ID: ' || p_id_adapost || ', Data: ' || TO_CHAR(p_data_programare, 'DD-MON-YYYY HH24:MI'));
+       
+        END realizeaza_programare;
+
+------------------------------------------------------------------------------------------------------------------------------------------------
+        PROCEDURE incarca_adaposturi IS
+            v_index NUMBER:=0;
+            
+        BEGIN
+            v_adaposturi.DELETE;
+            
+            FOR rec IN(
+                SELECT a.id_adapost,a.nume_adapost,a.adresa_adapost,a.capacitate_adapost,
+                        COUNT(an.id_animal) AS nr_neadoptate
+                FROM ADAPOST a
+                LEFT JOIN animal an ON a.id_adapost=an.id_adapost
+                                AND an.status='Neadoptat' ---numaram doar animalele neadoptate
+                GROUP BY a.id_adapost, a.nume_adapost, a.adresa_adapost, a.capacitate_adapost)
+                
+            LOOP
+            
+            v_index:= v_index+1;
+            ---le inseram in tabel
+            --pentru ca e tabel indexat, nu mai e nevoie sa il extindem manual
+            
+            v_adaposturi(v_index).id_adapost:=rec.id_adapost;
+            v_adaposturi(v_index).nume_adapost :=rec.nume_adapost;
+            v_adaposturi(v_index).adresa_adapost:= rec.adresa_adapost;
+            v_adaposturi(v_index).capacitate:= rec.capacitate_adapost;
+            v_adaposturi(v_index).nr_neadoptate:= rec.nr_neadoptate;
+            
+            END LOOP;
+                
+        END;
+        
+----------------------------------------------------------------------------------------------------------------------        
+        
+        PROCEDURE alege_adapost_afisare_animale(p_id_adapost IN NUMBER) IS
+        
+            v_gasit BOOLEAN:= FALSE;
+            
+        BEGIN
+        ---ma asigur ca adapostul exista 
+            FOR i IN v_adaposturi.FIRST..v_adaposturi.LAST LOOP
+                IF v_adaposturi.EXISTS(i)
+                    AND v_adaposturi(i).id_adapost=p_id_adapost THEN
+                    
+            v_gasit :=TRUE;
+            
+            
+            DBMS_OUTPUT.PUT_LINE('Adapost: ' || v_adaposturi(i).nume_adapost);
+            DBMS_OUTPUT.PUT_LINE('Adresa: ' || v_adaposturi(i).adresa_adapost);
+            DBMS_OUTPUT.PUT_LINE('Animale neadoptate: ' || v_adaposturi(i).nr_neadoptate);
+
+            DBMS_OUTPUT.PUT_LINE('-------Lista animale---------');
+            --interez prin animalele adapostului si le afisez pe cele neadoptate
+            FOR rec IN(
+                SELECT id_animal, nume_animal, specie, rasa
+                FROM animal
+                WHERE id_adapost=p_id_adapost AND status='Neadoptat') LOOP
+            
+            DBMS_OUTPUT.PUT_LINE(rec.id_animal || ' - ' || rec.nume_animal || ' - '|| rec.specie ||  ' - ' || rec.rasa);
+            
+            END LOOP;
+            
+            END IF;
+        END LOOP;
+        
+        IF NOT v_gasit THEN
+            DBMS_OUTPUT.PUT_LINE('Adapostul nu exista');
+        END IF;
+    END;
+------------------------------------------------------------------------------------------------------------------------
+    
+    PROCEDURE realizeaza_adoptie(p_id_client NUMBER, p_id_animal NUMBER) IS
+    
+        BEGIN 
+        
+        ---daca se poate adopta atunci inseram animalul in baza de date si dam update la status in tabela sa
+        
+            IF este_eligibil_adoptie(p_id_animal) THEN
+            
+            INSERT INTO adoptie(id_adoptie, id_animal, id_client, data_adoptiei)
+            VALUES (adoptie_seq.NEXTVAL, p_id_animal, p_id_client,  SYSDATE);
+            
+            UPDATE animal 
+            SET status='Adoptat'
+            WHERE id_animal =p_id_animal;
+            
+            DBMS_OUTPUT.PUT_LINE('Felicitari! Animalul a fost adoptat.');
+            
+            ELSE
+                DBMS_OUTPUT.PUT_LINE('Animalul nu poate fi adoptat.');
+            
+            END IF;
+            
+        END;
+        
+--------------------------------------------------------------------------------------------------------------------
+
+    PROCEDURE informatii IS
+
+        v_id_animal NUMBER;
+        v_nr_adaposturi NUMBER;
+
+    BEGIN
+    
+        DBMS_OUTPUT.PUT_LINE('--- LISTA CLIENTI---');
+         FOR cl IN (SELECT id_client, nume_client, prenume_client FROM CLIENT) LOOP
+            DBMS_OUTPUT.PUT_LINE(cl.id_client || '. ' || cl.nume_client || ' ' || cl.prenume_client);
+        END LOOP;
+        
+        --incarcam adaposturile si animalele
+        incarca_adaposturi;
+        
+        SELECT COUNT(*)
+        INTO v_nr_adaposturi
+        FROM ADAPOST ; ---nr de adaposturi 
+
+        DBMS_OUTPUT.PUT_LINE('--- LISTA ADAPOSTURI SI ANIMALE NEADOPTATE ---');
+
+        FOR i IN 1..v_nr_adaposturi LOOP
+            BEGIN
+                alege_adapost_afisare_animale(i);  ---afisez detalii penytru fiecare adapost in parte
+            EXCEPTION
+                WHEN OTHERS THEN
+                    NULL; -- ignora daca adapostul nu exista
+            END;
+        END LOOP;
+    END;
+ 
+
+---------------------------------------------
+
+--simulare flux adoptie pe date hardcodate
+
+PROCEDURE flux_adoptie(
+    p_id_client  NUMBER,
+    p_id_adapost NUMBER,
+    p_id_animal  NUMBER,
+    p_raspuns    NUMBER
+) IS
+    v_medical t_lista_ingrijiri_medicale;
+    v_estetic t_lista_ingrijiri_estetice;
+    v_nume_animal  animal.nume_animal%TYPE;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Bine ai venit!');
+
+    incarca_adaposturi;
+    alege_adapost_afisare_animale(p_id_adapost);
+    realizeaza_programare(p_id_client,p_id_adapost);
+    
+       --afisam numele animalului
+    SELECT nume_animal
+    INTO v_nume_animal
+    FROM animal
+    WHERE id_animal = p_id_animal;
+
+    v_medical := obtine_raport_medical_animal(p_id_animal);
+    v_estetic := obtine_raport_estetic_animal(p_id_animal);
+
+    DBMS_OUTPUT.PUT_LINE('--- RAPORT MEDICAL ---');
+    FOR i IN 1 .. v_medical.COUNT LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_medical(i).tip_ingrijire || ' | ' ||
+            v_medical(i).descriere || ' | Medic: ' ||
+            v_medical(i).nume_medic
+        );
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('--- RAPORT ESTETIC ---');
+    FOR i IN 1 .. v_estetic.COUNT LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_estetic(i).descriere || ' | Durata: ' ||
+            v_estetic(i).durata_ingrijire || ' | Voluntar: ' ||
+            v_estetic(i).nume_voluntar
+        );
+    END LOOP;
+    
+    DBMS_OUTPUT.PUT_LINE('--- Animalul pe care vrei sa il adopti este: '|| v_nume_animal ||' ----------');
+    IF p_raspuns = 1 THEN
+        realizeaza_adoptie(p_id_client, p_id_animal);
+    END IF;
+END;
+
+END;
+        /
+
+---------------------------------------
+
+
+
+---Cazul in care afisam meniul de optiuni cu privire la adaposturi si animale disponibile
+
+--Pentru acest caz am folosit BEGIN (..)END;/ de 2 ori ca sa fie vizibil meniul de optiuni
+---Daca scriam totul intr -un singur main atunci ar fi aparut conflictul ca prima data se cerea input de la tastatura si apoi s-ar fi afisat fluxul dbms output
+
+SET SERVEROUTPUT ON;
+
+
+BEGIN
+    
+    pachet_flux_adoptie.informatii;     ---daca se vrea verificarea meniului in prealabil se va rula prima data asta
+   
+END;
+/
+
+--Aici o sa dau un exemplu hard-codat care o sa ofere informatii despre animalul adoptat, raportul sau medical si estetic si adapostul din care provine
+
+SET SERVEROUTPUT ON;
+
+BEGIN
+    pachet_flux_adoptie.flux_adoptie(
+        p_id_client  => 3,
+        p_id_adapost => 6,
+        p_id_animal  => 2,
+        p_raspuns    => 1
+    );
+END;
+/
+
+
+
+
